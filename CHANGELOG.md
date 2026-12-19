@@ -5,6 +5,33 @@ as described in the [versioning policy](docs/dev/guides/versioning.md).
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-19
+
+Maintenance release: dependency and image updates for the advisories published
+since 2.1.0, and fixes to the scheduled checks. No change to the API, the
+configuration or the database schema.
+
+### Security
+
+- Dependencies updated past the RustSec advisories against `lettre` (SMTP
+  command and reply injection, `EHLO` panic), `rustls` and `rustls-webpki`,
+  `tokio`, `serde_json`, `url` and `webpki-roots`.
+- `p256` 0.14 (with `crypto-bigint` 0.7, RUSTSEC-2026-0387) and `async-nats`
+  0.53. RUSTSEC-2026-0620 (`curve25519-dalek`, through `nkeys`) is listed in
+  `deny.toml`: it concerns the AVX-512 backend only, which this build never
+  compiles, and no `async-nats` release depends on a fixed `nkeys` yet.
+- Base images and the compose images moved to their current digests.
+
+### Fixed
+
+- The backup drill's forced restore passed the database URL with `-d`, which
+  `restore-db.sh` no longer accepts since secrets are read from files: it now
+  goes through `RESTORE_DATABASE_URL`, like the other restores of the drill.
+- `make fuzz` names the host target, so a prebuilt `cargo-fuzz` (musl) no
+  longer builds the targets where AddressSanitizer cannot link.
+- The timing simulation refills the per-address sign-in failure budget added
+  in 2.1.0 between batches, instead of running into it.
+
 ## [2.1.0] - 2026-09-26
 
 Security release: fixes every finding of the security audit of 2026-09-26
