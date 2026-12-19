@@ -110,6 +110,9 @@ test-security: ## Security suite, fuzz corpus replay included
 	cargo nextest run --test fuzz_corpus --features fuzzing
 
 FUZZ_SECS ?= 60
+# Explicit host target: a prebuilt cargo-fuzz (as installed in CI) defaults to
+# the triple it was built for, musl, where AddressSanitizer cannot link.
+FUZZ_TARGET ?= $(shell rustc -vV | sed -n 's/^host: //p')
 
 .PHONY: fuzz
 fuzz: ## Fuzz every target FUZZ_SECS seconds each (nightly toolchain, cargo-fuzz)
@@ -118,7 +121,7 @@ fuzz: ## Fuzz every target FUZZ_SECS seconds each (nightly toolchain, cargo-fuzz
 		mkdir -p fuzz/corpus/$$target; \
 		dirs="fuzz/corpus/$$target fuzz/seeds/$$target"; \
 		[ -d fuzz/regressions/$$target ] && dirs="$$dirs fuzz/regressions/$$target"; \
-		cargo +nightly fuzz run --fuzz-dir fuzz $$target $$dirs -- -max_total_time=$(FUZZ_SECS) || exit 1; \
+		cargo +nightly fuzz run --fuzz-dir fuzz --target $(FUZZ_TARGET) $$target $$dirs -- -max_total_time=$(FUZZ_SECS) || exit 1; \
 	done
 
 # Files whose logic the unit tests must pin down: a surviving mutant is a fault

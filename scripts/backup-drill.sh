@@ -162,7 +162,7 @@ if RESTORE_DATABASE_URL="$DST_URL" "$ROOT_DIR/scripts/restore-db.sh" -i "$WORK_D
 fi
 
 log "restoring again with --force"
-"$ROOT_DIR/scripts/restore-db.sh" -i "$WORK_DIR/backup.key" -f "$BACKUP_FILE" -d "$DST_URL" --force
+RESTORE_DATABASE_URL="$DST_URL" "$ROOT_DIR/scripts/restore-db.sh" -i "$WORK_DIR/backup.key" -f "$BACKUP_FILE" --force
 verify_counts "forced restore" "$DST_URL"
 
 if [[ "$FAIL" != "0" ]]; then

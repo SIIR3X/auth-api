@@ -31,7 +31,7 @@ impl TestApp {
 
 /// `claims` signed with a P-256 key generated on the spot, which no deployment holds.
 pub fn sign_with_foreign_key(claims: &Claims) -> String {
-    let key = SigningKey::random(&mut rand_core::OsRng);
+    let key = <SigningKey as p256::elliptic_curve::Generate>::generate();
     let pem = key
         .to_pkcs8_pem(Default::default())
         .expect("encode the foreign key");

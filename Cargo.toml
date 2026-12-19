@@ -1,6 +1,6 @@
 [package]
 name = "auth-api"
-version = "2.1.0"
+version = "2.1.1"
 edition = "2024"
 rust-version = "1.88"
 publish = false
@@ -14,7 +14,7 @@ exclude = ["fuzz"]
 aes-gcm = "0.11.0"
 anyhow = "1.0.102"
 argon2 = "0.6.0"
-async-nats = "0.50"
+async-nats = "0.53"
 axum = "0.8.8"
 axum-prometheus = "0.10"
 metrics = "0.24"
@@ -23,7 +23,7 @@ base64 = "0.23.1"
 deadpool = { version = "0.13", default-features = false, features = ["managed", "rt_tokio_1"] }
 deadpool-redis = { version = "0.23.0", features = ["rt_tokio_1", "script"] }
 dotenvy = "0.15.7"
-p256 = { version = "0.13", features = ["ecdsa", "pem", "jwk"] }
+p256 = { version = "0.14", features = ["ecdsa", "pem"] }
 ipnetwork = "0.20"
 # aws_lc_rs backend (already in the tree via rustls): the rust_crypto backend
 # pulls in the `rsa` crate, which carries the unfixed RUSTSEC-2023-0071

@@ -91,7 +91,7 @@ async fn jwt_signed_with_wrong_secret_returns_401() {
     .expect("real token must decode");
     let wrong_key = {
         use p256::pkcs8::EncodePrivateKey;
-        let sk = p256::ecdsa::SigningKey::random(&mut rand_core::OsRng);
+        let sk = <p256::ecdsa::SigningKey as p256::elliptic_curve::Generate>::generate();
         let pem = sk.to_pkcs8_pem(Default::default()).expect("pkcs8 pem");
         jwt::parse_encoding_key(&pem).expect("encoding key")
     };

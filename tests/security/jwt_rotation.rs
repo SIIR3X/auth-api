@@ -19,7 +19,7 @@ struct KeyPair {
 }
 
 fn key_pair() -> KeyPair {
-    let signing = SigningKey::random(&mut rand_core::OsRng);
+    let signing = <SigningKey as p256::elliptic_curve::Generate>::generate();
     let public = signing
         .verifying_key()
         .to_public_key_pem(LineEnding::LF)

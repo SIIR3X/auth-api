@@ -25,7 +25,7 @@ pub struct SoftAuthenticator {
 impl SoftAuthenticator {
     pub fn new(rp_id: &str, origin: &str) -> Self {
         Self {
-            key: SigningKey::random(&mut rand_core::OsRng),
+            key: <SigningKey as p256::elliptic_curve::Generate>::generate(),
             credential_id: uuid::Uuid::new_v4().as_bytes().to_vec(),
             user_handle: Vec::new(),
             counter: 0,
@@ -69,7 +69,7 @@ impl SoftAuthenticator {
     }
 
     fn cose_key(&self) -> Vec<u8> {
-        let point = self.key.verifying_key().to_encoded_point(false);
+        let point = self.key.verifying_key().to_sec1_point(false);
         let key = Cbor::Map(vec![
             (Cbor::Integer(1.into()), Cbor::Integer(2.into())),
             (Cbor::Integer(3.into()), Cbor::Integer((-7).into())),
