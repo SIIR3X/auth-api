@@ -5,6 +5,12 @@ as described in the [versioning policy](docs/dev/guides/versioning.md).
 
 ## [Unreleased]
 
+### Removed
+
+- The `staging` branch, its back-merge workflow and the Dependabot
+  configuration: changes reach `main` through short-lived branches, and
+  dependencies are updated by hand (`docs/dev/guides/quality-gate.md`).
+
 ## [2.1.1] - 2026-12-19
 
 Maintenance release: dependency and image updates for the advisories published
