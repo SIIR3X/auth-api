@@ -29,9 +29,9 @@ JUnit results are written to `target/nextest/ci/junit.xml`.
 
 ## Hosted CI
 
-`staging` is the draft branch: pushes to it run nothing. Pushes to `main` are
-refused; every change reaches it through a pull request, merged with a merge
-commit (not squash or rebase) so the back-merge can fast-forward `staging`.
+The hosted workflows are disabled (re-enable them from the Actions tab or with
+`gh workflow enable`). Pushes to `main` are refused; every change reaches it
+through a pull request from a short-lived branch, merged with a merge commit.
 
 `.github/workflows/ci.yml` runs on pull requests to `main` and on `main` after a
 merge. Branch protection requires a single check, `ci-ok`: a job the change does
@@ -60,10 +60,8 @@ when every task passes again; run any task by hand from the Actions tab.
 | Mondays | `cargo deny check advisories`, image build and Trivy, `make coverage`, `make test-sim` |
 | The first of the month | `scripts/backup-drill.sh`, `make fuzz FUZZ_SECS=60` |
 
-`.github/workflows/backmerge.yml` fast-forwards `staging` to `main` after a
-merge, and leaves it alone when draft commits were pushed meanwhile.
-Dependabot opens grouped pull requests to `staging` once a month (Cargo,
-actions, Dockerfile and compose images).
+Dependency updates are run by hand: `cargo update` (root and `fuzz/`),
+`make docker-refresh-pins`, then `make deny`.
 
 The toolchain is pinned in `rust-toolchain.toml`, locally and in the CI: bump it
 deliberately, since a new clippy brings new lints. The CI never builds, signs or

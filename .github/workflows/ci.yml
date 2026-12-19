@@ -1,7 +1,6 @@
 name: CI
 
-# Pull requests to main, and main after a merge. staging is the draft branch:
-# nothing runs on it until it is proposed to main.
+# Pull requests to main, and main after a merge.
 #
 # Branch protection requires one check, `ci-ok`, which gathers the jobs below.
 # A job the change does not concern is skipped, and a skipped job does not
