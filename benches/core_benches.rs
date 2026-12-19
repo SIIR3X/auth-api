@@ -13,10 +13,9 @@ fn jwt_benches(c: &mut Criterion) {
     use p256::PublicKey;
     use p256::ecdsa::{SigningKey, VerifyingKey};
     use p256::pkcs8::EncodePrivateKey;
-    use rand_core::OsRng;
 
     fn generate_key_pair() -> (jsonwebtoken::EncodingKey, jsonwebtoken::DecodingKey) {
-        let sk = SigningKey::random(&mut OsRng);
+        let sk = <SigningKey as p256::elliptic_curve::Generate>::generate();
         let vk = VerifyingKey::from(&sk);
         let private_pem = sk.to_pkcs8_pem(Default::default()).expect("pkcs8 pem");
         let public_pem = PublicKey::from(vk).to_string();

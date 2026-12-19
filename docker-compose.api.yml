@@ -114,7 +114,7 @@ services:
   # Domain-event broker. No host port: only the API instances reach it, over the
   # compose network, and the token is required on top of that isolation.
   nats:
-    image: nats:2-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
+    image: nats:2-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
     restart: unless-stopped
     # Limits and JetStream live in nats.conf; the token in a file mounted as a
     # secret, so it appears neither in the process arguments nor in

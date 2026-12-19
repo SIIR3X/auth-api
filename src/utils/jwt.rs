@@ -301,14 +301,14 @@ pub fn parse_verifying_key(pem: &str) -> Result<DecodingKey, JwtError> {
 /// uncompressed public point. Wide enough that two keys held together never
 /// share one by chance; `parse_jwt_keys` refuses to start if they do.
 pub fn compute_kid(key: &VerifyingKey) -> String {
-    let point = key.to_encoded_point(false);
+    let point = key.to_sec1_point(false);
     let hash = Sha256::digest(point.as_bytes());
     hash[..8].iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// Build a JWK representation of a P-256 public key for the JWKS endpoint.
 pub fn public_key_to_jwk(key: &VerifyingKey, kid: &str) -> serde_json::Value {
-    let point = key.to_encoded_point(false);
+    let point = key.to_sec1_point(false);
     let x = URL_SAFE_NO_PAD.encode(point.x().unwrap());
     let y = URL_SAFE_NO_PAD.encode(point.y().unwrap());
     serde_json::json!({
@@ -329,7 +329,6 @@ mod tests {
     use p256::ecdsa::SigningKey;
     use p256::pkcs8::EncodePrivateKey;
     use proptest::prelude::*;
-    use rand_core::OsRng;
 
     fn test_keys() -> (EncodingKey, DecodingKey) {
         let (sk, vk) = test_key_pems();
@@ -340,7 +339,7 @@ mod tests {
     }
 
     fn test_key_pems() -> (String, String) {
-        let sk = SigningKey::random(&mut OsRng);
+        let sk = <SigningKey as p256::elliptic_curve::Generate>::generate();
         let vk = VerifyingKey::from(&sk);
         let private_pem = sk.to_pkcs8_pem(Default::default()).unwrap().to_string();
         let public_pem = PublicKey::from(vk).to_string();
@@ -593,7 +592,7 @@ mod tests {
 
     #[test]
     fn jwks_output_contains_required_fields() {
-        let sk = SigningKey::random(&mut OsRng);
+        let sk = <SigningKey as p256::elliptic_curve::Generate>::generate();
         let vk = VerifyingKey::from(&sk);
         let kid = compute_kid(&vk);
         let jwk = public_key_to_jwk(&vk, &kid);
@@ -740,7 +739,7 @@ mod key_selection {
     }
 
     fn pair() -> Pair {
-        let signing = SigningKey::random(&mut rand_core::OsRng);
+        let signing = <SigningKey as p256::elliptic_curve::Generate>::generate();
         let private = signing.to_pkcs8_pem(LineEnding::LF).unwrap();
         let public = signing
             .verifying_key()
