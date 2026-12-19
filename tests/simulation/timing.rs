@@ -148,5 +148,11 @@ async fn reset_address_budgets(app: &TestApp) {
         .unwrap();
     let mut conn = app.redis.get().await.unwrap();
     let _: () = conn.del(format!("cs_hll:{}", app.client_ip)).await.unwrap();
+    // The per-address failure budget of the sign-in service (2.1.0): every
+    // wrong password of the batch spends it, so it is refilled with the others.
+    let _: () = conn
+        .del(format!("login_try_ip:{}", app.client_ip))
+        .await
+        .unwrap();
     app.clear_forgot_password_rate_limit(&app.client_ip).await;
 }
