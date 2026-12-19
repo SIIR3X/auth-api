@@ -23,7 +23,7 @@ services:
       - broker-net
 
   postgres:
-    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     environment:
       POSTGRES_DB: auth_api
       POSTGRES_USER: auth_api
@@ -66,7 +66,7 @@ services:
       - mail-net
 
   nats:
-    image: nats:2-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
+    image: nats:2-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
     # JetStream stores the user events the outbox relay publishes. Overriding
     # the command drops the image's config file,
     # so monitoring (probed by the healthcheck) is re-enabled explicitly.

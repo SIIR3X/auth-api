@@ -361,7 +361,7 @@ pub(crate) mod tests {
     }
 
     fn cose_es256(key: &SigningKey) -> Vec<u8> {
-        let point = key.verifying_key().to_encoded_point(false);
+        let point = key.verifying_key().to_sec1_point(false);
         cbor(&Value::Map(vec![
             (Value::Integer(1.into()), Value::Integer(2.into())),
             (Value::Integer(3.into()), Value::Integer((-7).into())),
@@ -401,7 +401,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_registration_yields_the_credential_and_its_key() {
-        let key = SigningKey::random(&mut rand_core::OsRng);
+        let key = <SigningKey as p256::elliptic_curve::Generate>::generate();
         let cose = cose_es256(&key);
         let data = auth_data(0x45 | 0x08, 0, Some((b"credential-1", &cose)));
         let object = cbor(&Value::Map(vec![
@@ -459,7 +459,7 @@ pub(crate) mod tests {
 
     #[test]
     fn assertions_verify_against_the_stored_key_only() {
-        let key = SigningKey::random(&mut rand_core::OsRng);
+        let key = <SigningKey as p256::elliptic_curve::Generate>::generate();
         let cose = parse_cose_key(&cose_es256(&key)).unwrap();
         let data = auth_data(0x05, 3, None);
         let client = client_data("webauthn.get", b"c", ORIGIN);
@@ -475,8 +475,10 @@ pub(crate) mod tests {
             &client,
             der.as_bytes()
         ));
-        let other =
-            parse_cose_key(&cose_es256(&SigningKey::random(&mut rand_core::OsRng))).unwrap();
+        let other = parse_cose_key(&cose_es256(
+            &<SigningKey as p256::elliptic_curve::Generate>::generate(),
+        ))
+        .unwrap();
         assert!(!verify_assertion(&other, &data, &client, der.as_bytes()));
         assert!(!verify_assertion(&cose, &data, &client, b"not a signature"));
     }

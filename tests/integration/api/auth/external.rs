@@ -49,7 +49,7 @@ impl Provider {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let provider = Self {
             base: format!("http://{}", listener.local_addr().unwrap()),
-            key: Arc::new(SigningKey::random(&mut rand_core::OsRng)),
+            key: Arc::new(<SigningKey as p256::elliptic_curve::Generate>::generate()),
             grants: Arc::default(),
             forge: Arc::default(),
             foreign_issuer: Arc::default(),
@@ -115,7 +115,7 @@ async fn discovery(State(provider): State<Provider>) -> Json<Value> {
 }
 
 async fn jwks(State(provider): State<Provider>) -> Json<Value> {
-    let point = provider.key.verifying_key().to_encoded_point(false);
+    let point = provider.key.verifying_key().to_sec1_point(false);
     Json(json!({ "keys": [{
         "kty": "EC", "crv": "P-256", "alg": "ES256", "use": "sig", "kid": "k1",
         "x": B64URL.encode(point.x().unwrap()), "y": B64URL.encode(point.y().unwrap()),
@@ -135,7 +135,7 @@ async fn token(
         .remove(&form["code"])
         .ok_or(axum::http::StatusCode::BAD_REQUEST)?;
     let key = if *provider.forge.lock().unwrap() {
-        SigningKey::random(&mut rand_core::OsRng)
+        <SigningKey as p256::elliptic_curve::Generate>::generate()
     } else {
         (*provider.key).clone()
     };
